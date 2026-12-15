@@ -37,7 +37,14 @@ class AggregateDailyWeather extends Command
         $regions = DB::table('regions')->where('active', true)->orderBy('code')->get();
         $written = 0;
 
+        // Jangan timpa ringkasan dari sumber yang lebih lengkap (ERA5 / model harian).
+        $protected = DB::table('climate_daily_summaries')->where('observed_on', $date)
+            ->where('source', '<>', 'open_meteo_current')->pluck('region_code')->flip();
+
         foreach ($regions as $region) {
+            if ($protected->has($region->code)) {
+                continue;
+            }
             // A sync run can contain duplicate current rows; count only the latest per observation timestamp.
             $observations = DB::table('weather_observations as w')
                 ->joinSub(
