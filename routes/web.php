@@ -72,7 +72,9 @@ Route::get('/api/weather/boundaries/{level}/{code}', function (string $level, st
     }, 404);
 
     try {
-        $result = app(\App\Services\MapBoundaryService::class)->collection($level, $code, $request->boolean('refresh'));
+        // Unduh ulang paksa dibatasi sekali per 5 menit untuk tiap kelompok wilayah.
+        $refresh = $request->boolean('refresh') && Cache::add("boundary-refresh:{$level}:{$code}", 1, now()->addMinutes(5));
+        $result = app(\App\Services\MapBoundaryService::class)->collection($level, $code, $refresh);
         return response()->json($result, 200, [
             'Cache-Control' => 'public, max-age=120',
             'X-Boundary-Source' => 'emsifa-static-or-local-cache',
@@ -81,7 +83,7 @@ Route::get('/api/weather/boundaries/{level}/{code}', function (string $level, st
         report($e);
         return response()->json([
             'message' => 'Poligon belum tersedia. Pastikan sumber Emsifa bisa diakses atau jalankan perintah map:cache-boundaries.',
-            'detail' => $e instanceof \RuntimeException ? $e->getMessage() : 'Gagal menyiapkan batas wilayah.',
+            'detail' => config('app.debug') && $e instanceof \RuntimeException ? $e->getMessage() : 'Gagal menyiapkan batas wilayah.',
         ], 503)->header('Cache-Control', 'no-store');
     }
 })->where('code', '[0-9.]+');
