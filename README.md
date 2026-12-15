@@ -105,3 +105,15 @@ Berita bersumber dari RSS [ANTARA Kepri](https://kepri.antaranews.com/rss/). Bat
 3. Buat Pull Request dengan ringkasan perubahan, cara verifikasi, dan screenshot jika mengubah tampilan.
 4. Minta anggota lain meninjau sebelum merge. Hindari menggabungkan perubahan langsung ke branch utama tanpa review.
 5. Sertakan migration dan/atau seeder jika perubahan kode memerlukan perubahan database atau data wilayah.
+
+## Login admin (opsional)
+
+Butuh Node.js 20+. Jalankan dari folder proyek:
+
+```powershell
+node auth-node/setup.cjs
+php artisan optimize:clear
+node auth-node/server.cjs
+```
+
+Biarkan terminal Node.js terbuka, lalu buka `http://127.0.0.1:8000/admin/login`.
